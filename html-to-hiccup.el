@@ -135,16 +135,20 @@ The class attribute is removed when ATTRS-REMOVE-CLASS? is non-nil."
 
 (defun html-to-hiccup--sexp-to-hiccup (html-sexp)
   "Turn a HTML-SEXP (as returned by libxml-parse-*) into a Hiccup element."
-  (let* ((attrs (cadr html-sexp))
-         (class (cdr (assoc 'class attrs)))
-         (tag-class-shorthand? (and html-to-hiccup-use-shorthand-p
-                                    ;; not all class chars are valid for shorthand syntax
-                                    (when class (not (s-contains? "/" class))))))
-    (concat "["
-            (html-to-hiccup--sexp-to-hiccup-tag html-sexp tag-class-shorthand?)
-            (html-to-hiccup--sexp-to-hiccup-attrs attrs tag-class-shorthand?)
-            (html-to-hiccup--sexp-to-hiccup-children (cddr html-sexp))
-            "]")))
+  (message "--> html-to-hiccup--sexp-to-hiccup: %s" html-sexp)
+  (if (eq 'comment (car html-sexp))
+      (progn
+        (format "\n;; %s\n" (s-replace "\n" "\n;; " (s-trim (nth 2 html-sexp)))))
+    (let* ((attrs (cadr html-sexp))
+           (class (cdr (assoc 'class attrs)))
+           (tag-class-shorthand? (and html-to-hiccup-use-shorthand-p
+                                      ;; not all class chars are valid for shorthand syntax
+                                      (when class (not (s-contains? "/" class))))))
+      (concat "["
+              (html-to-hiccup--sexp-to-hiccup-tag html-sexp tag-class-shorthand?)
+              (html-to-hiccup--sexp-to-hiccup-attrs attrs tag-class-shorthand?)
+              (html-to-hiccup--sexp-to-hiccup-children (cddr html-sexp))
+              "]"))))
 
 ;;;###autoload
 (defun html-to-hiccup-convert-region (start end &optional bodytags)

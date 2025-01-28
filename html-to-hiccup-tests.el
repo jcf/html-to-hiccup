@@ -97,3 +97,13 @@
   (html-to-hiccup-test-case
    "<svg viewBox='0 0 24'><linearGradient/></svg>"
    "[:svg {:viewBox \"0 0 24\"} [:linearGradient]]"))
+
+(ert-deftest html-to-hiccup-empty-string ()
+  "Deal with empty HTML"
+  (html-to-hiccup-test-case "" ""))
+
+(ert-deftest html-to-hiccup-comments-test ()
+  "Deal with comments in source HTML"
+  (html-to-hiccup-test-case
+   "<p><!-- Clojure supports\n     multiline comments, too. --></p>"
+   "[:p \n;; Clojure supports\n;; multiline comments, too.\n]"))
